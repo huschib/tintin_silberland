@@ -1,0 +1,141 @@
+#NOP { /**
+ *	@brief	Orden: valkyre
+ */};
+
+#CLASS am_orden_valkyre KILL;
+#CLASS am_orden_valkyre OPEN;
+
+#EVENT {VARIABLE UPDATED amazonen_valkyre} {
+    #VAR amazonen_orden valkyre;
+}
+
+#VAR amazonen_valkyre {
+    {1}     {{name} {himmelsritt}        {symbol}    {${color_inactive}H}}
+    {2}     {{name} {sturzflug}        {symbol}    {${color_inactive}S}}
+    {3}     {{name} {hoehe}        {symbol}    {${color_inactive}0}}
+}
+
+#ALIAS {change_status_symbol_valkyre} {
+    change_status_symbol amazonen_valkyre %1 %2 %3
+} {5};
+
+#ALIAS {set_status_symbol_valkyre} {
+    set_status_symbol amazonen_valkyre %1 %2
+} {5};
+
+
+#NOP { /**
+ *	@brief	Skill: Ausweichen
+ */};
+
+#ACTION {^Du weichst ein wenig aus.} {
+    #LINE GAG;
+    setze_angriff_effekte 1 A
+} {5};
+
+
+#NOP { /**
+ *	@brief	Fliegen
+
+Du verlierst an Hoehe.                    
+Du gewinnst an Hoehe.
+
+Du befindest dich in maximaler Hoehe.
+Du befindest dich am Himmel schwebend.
+Du befindest dich fast außer Sichtweite.
+Du befindest dich in beachtlicher Hoehe schwebend.
+Du befindest dich extrem hoch in der Luft.
+Du befindest dich sehr hoch in der Luft.  
+Du befindest dich weit über dem Boden.    
+Du befindest dich mehrere Meter hoch.     
+Du befindest dich einige Meter hoch.      
+Du befindest dich kaum ueber dem Boden.   
+Du landest wieder am Boden.
+
+ */};
+
+
+#NOP { /**
+ *	@brief	Spell: Himmelsritt
+ */};
+
+#ACTION {^Du springst hoch und feine durchscheinende Fluegel bilden sich an deinem Ruecken.} {
+    timer_start himmelsritt;
+    set_status_symbol_valkyre himmelsritt on;
+    nospell_func 2
+} {5};
+
+#ACTION {^Du landest wieder am Boden.} {
+    spell_ende {%0} himmelsritt;
+    set_status_symbol_valkyre himmelsritt off;
+    ueben_amazon himmelsritt 10;
+    #LINE GAG
+} {5};
+
+#ACTION {^Du findest keinen festen Stand fuer den Sprung.} {
+    nospell_func 2;
+    ueben_amazon himmelsritt 10
+} {5};
+
+#ACTION {^Du blockst den Angriff mit deinem Schild!} {
+    #LINE GAG;
+    setze_angriff_effekte 1 S
+} {5};
+
+
+#NOP { /**
+ *	@brief	Spell: Fluegelschlag
+ */};
+
+#ACTION {^Du schlaegst mit Deinen Fluegeln nach unten!} {
+    setze_room_spell fluegelschlag;
+    #LINE GAG;
+    nospell_func 4
+} {5};
+
+#ACTION {^Dein Fluegelschlag verweht im Nichts.} {
+    nospell_func 4
+} {5};
+
+
+#NOP { /**
+ *	@brief	Spell: Sturzflug
+ */};
+
+#ACTION {^Du stuerzt Dich kampflustig aus der Hoehe auf Deine Gegner.} {
+    timer_start sturzflug;
+    set_status_symbol_valkyre sturzflug on;
+    nospell_func 4
+} {5};
+
+#ACTION {^Du beendest deinen Sturzflug.} {
+    spell_ende {%0} sturzflug;
+    set_status_symbol_valkyre sturzflug off;
+    #LINE GAG
+} {5};
+
+#ACTION {^Du findest keinen Ansatz fuer einen Sturzflug.} {
+    nospell_func 4
+} {5};
+
+
+#NOP { /**
+ *	@brief	Spell: Sturmwirbel
+ */};
+
+#NOP { /**
+ *	@brief	Spell: Einschlag
+ */};
+
+#ACTION {^Du stuerzt aus der Hoehe herab und laesst Wind und Blitze auf Deine Feinde} {
+    setze_room_spell einschlag;
+    #LINE GAG 2;
+    nospell_func 6;
+    #SHOWME {Du landest wieder am Boden.};
+} {5};
+
+#ACTION {^Dein Einschlag verpufft wirkungslos.} {
+    nospell_func 6
+} {5};
+
+#CLASS am_orden_valkyre CLOSE;
