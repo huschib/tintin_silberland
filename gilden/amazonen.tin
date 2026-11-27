@@ -27,7 +27,7 @@
 
 #HIGHLIGHT {^Du hast nun die Vollendung um %+ erreicht!} {<499><dfc>}
 #HIGHLIGHT {^Hippolyte teilt Dir mit: Du kannst %+ nun goettlich!!!} {<499><dfc>};
-#HIGHLIGHT {Du lernst aus Deinem Erfolg und kannst %+ nun goettlich!!!} {<499><dfc>};
+#HIGHLIGHT {Du lernst aus Deinem {Erfolg|Fehler} und kannst %+ nun goettlich!!!} {<499><dfc>};
 
 #HIGHLIGHT {%+ ist ein%? wuerdige%? Trainingspartner%w.} {$color_spell_lernen}
 #HIGHLIGHT {%+ eignet sich, um den Speerkampf zu ueben.} {$color_spell_lernen}
@@ -249,7 +249,7 @@
     #LINE GAG
 } {5};
 
-#ACTION {^Hippolyte sagt: {Den|Die|Das} %+ beherrscht Du %+.} {
+#ACTION {^Hippolyte sagt:{ Den| Die| Das|} %+ beherrscht Du %+.} {
     #ECHO {%-25s%-40s} {<ffd>%2<099>} {@amazonen_fert{%3}<099>};
     #LINE GAG
 } {5.0}
