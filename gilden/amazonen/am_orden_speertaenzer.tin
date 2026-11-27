@@ -1,0 +1,124 @@
+#NOP { /**
+ *	@brief	Orden: speertaenzer
+ */};
+
+#CLASS am_orden_speertaenzer KILL;
+#CLASS am_orden_speertaenzer OPEN;
+
+#EVENT {VARIABLE UPDATED amazonen_speertaenzer} {
+    #VAR amazonen_orden speertaenzer;
+}
+
+#VAR amazonen_speertaenzer {
+    {1}     {{name} {speertanz}    {symbol}    {${color_inactive}S}}
+    {2}     {{name} {hoehe}        {symbol}    {${color_inactive}0}}
+}
+
+#ALIAS {change_status_symbol_speertaenzer} {
+    change_status_symbol amazonen_speertaenzer %1 %2 %3
+} {5};
+
+#ALIAS {set_status_symbol_speertaenzer} {
+    set_status_symbol amazonen_speertaenzer %1 %2
+} {5};
+
+
+#NOP { /**
+ *	@brief	Skill: Bihand
+ */};
+
+
+
+#NOP { /**
+ *	@brief	Spell: Niederwerfen
+
+Du schlaegst mit einer Koeniginnenlanze nach dem Beinen von einem Kampfsoldat.
+  Du schlaegst den Kampfsoldat hart.
+Der Kampfsoldat faellt zu Boden.
+
+ */};
+
+#ACTION {^Du schlaegst mit %+ nach dem Beinen von%+} {
+    setze_angriff_spell niederwerfen;
+    #LINE GAG @line_gag_check{%2;\.}
+} {5};
+
+#NOP { /**
+ *	@brief	Spell: Verwunden
+ */};
+
+#ACTION {^Du stichst tief nach %+ und laesst die Wunde%+} {
+    setze_angriff_spell verwunden;
+    nospell_func 4;
+    #LINE GAG @line_gag_check{%2;\.}
+} {5};
+
+#ACTION {^Du findest keine Stelle zum Verwunden.} {
+    nospell_func 4
+} {5};
+
+#ACTION {^%+ blutet weiter aus einer tiefen Wunde.} {
+    #NOP
+} {5};
+
+#ACTION {^Die Wunde, die Du bei %+ verursacht hast, schliesst%+} {
+    #ECHO {%c%s%c} {$color_spell_ende} {%0} {<099>};
+    #LINE GAG @line_gag_check{%2;sich\.}
+} {5};
+
+#NOP { /**
+ *	@brief	Spell: Sehnenstich
+
+Der Soeldner bewegt sich ploetzlich deutlich langsamer.
+
+ */};
+
+#ACTION {^Du zielst auf die Sehnen von %+} {
+    setze_angriff_spell sehnenstich;
+    nospell_func 4;
+    #LINE GAG @line_gag_check{%1;\.}
+} {5};
+
+#ACTION {^Du triffst keine Sehne.} {
+    nospell_func 4
+} {5};
+
+#NOP { /**
+ *	@brief	Spell: Speertanz
+ */};
+
+#ACTION {^Du gehst in den Speertanz ueber und fokussierst Dich auf blitzschnelle Angriffe.} {
+    timer_start speertanz;
+    set_status_symbol_speertaenzer speertanz on;
+    nospell_func 2
+} {5};
+
+#ACTION {^Erschoepft beendest du deinen Speertanz und laesst die Waffe sinken.} {
+    spell_ende {%0} speertanz;
+    set_status_symbol_speertaenzer speertanz off;
+    #LINE GAG
+} {5};
+
+#ACTION {^Du machst einen Fehler und kommst aus dem Takt.} {
+    nospell_func 2
+} {5};
+
+#NOP { /**
+ *	@brief	Spell: Durchbohren
+ */};
+
+#ACTION {^Du versuchst %+ zu durchbohren!} {
+    setze_angriff_spell durchbohren;
+    nospell_func 6;
+    #LINE GAG
+} {5};
+
+#ACTION {^Dein Durchbohren geht ins Leere.} {
+    nospell_func 6
+} {5};
+
+#ACTION {^Die Verteidigung von %+ ist nach dem Durchbohren reduziert.} {
+    #NOP
+} {5};
+
+#CLASS am_orden_speertaenzer CLOSE;
