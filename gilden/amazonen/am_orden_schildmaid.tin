@@ -5,8 +5,6 @@
 #CLASS am_orden_schildmaid KILL;
 #CLASS am_orden_schildmaid OPEN;
 
-#HIGHLIGHT {^Die Faehigkeit ist dir gerade noch gelungen!} {$color_spell_lernen};
-
 #EVENT {VARIABLE UPDATED amazonen_schildmaid} {
     #VAR amazonen_orden schildmaid;
 }
@@ -26,6 +24,17 @@
     set_status_symbol amazonen_schildmaid %1 %2
 } {5};
 
+
+#NOP { /**
+ *	@brief	Skill: Schildkampf
+ */};
+
+#NOP Du rammst deinen Schild gegen ein riesiger Drider!
+
+#ACTION {^Du reisst deinen Schild hoch und blockst den Angriff komplett!} {
+    #LINE GAG;
+    setze_angriff_effekte 2 B
+} {5};
 
 #NOP { /**
  *	@brief	Spell: Schildschlag
