@@ -171,6 +171,7 @@
     #LOCAL ausgabe {};
 
     #LIST feinde CLEAR;
+    #LIST regale CLEAR;
 
     #MAP GET ALL roominfo;
     #CLASS ${mud}_vars ASSIGN {#VAR vnum $roominfo[vnum]};

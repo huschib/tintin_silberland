@@ -40,7 +40,8 @@
 
 #ALIAS {sa} {
     #IF { "%0" == "" } {
-        #LIST feinde CLEAR
+        #LIST feinde CLEAR;
+        #LIST regale CLEAR
     };
     #SEND {schau %0}
 }

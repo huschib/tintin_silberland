@@ -8,6 +8,36 @@
 
 #ECHO {<029>-- <188>%s<288> geladen<099>} {common/container.tin}
 
+
+#NOP { /**
+ *  @fn     list_add_count
+ *  @brief  Sachen in ein nummeriertes Regal legen
+ *
+ *  @param  1   Name der Liste
+ *  @param  2   Gegenstand
+ *  @param  3   1|REVERSE um die Gegenstandnummer rueckwaerts einzusortieren
+ */};
+
+#ALIAS list_add_count {
+    #LIST %1 FIND {%2%?%d} tmpidx;
+    #IF { $tmpidx > 0 } {
+        #REGEXP {$%1[$tmpidx]} {{\w+ (\d+)}} {
+            #MATH i {&2 + 1}
+        } {
+            #MATH i {2};
+        };
+        #IF { "%3" == "{1|REVERSE}" } {
+            #LIST %1 INSERT $tmpidx {%2 $i}
+        };
+        #ELSE {
+            #LIST %1 ADD {%2 $i};
+        }
+    };
+    #ELSE {
+        #LIST %1 ADD {%2}
+    }
+};
+
 #FUNCTION {check_money}
 {
     #NOP { /**
@@ -215,96 +245,96 @@ add_help {versbeu} {container}
     {versbeu <Gegenstand>}
     {versbeu1, versbeu2, versbeu3}
 
-#ALIAS {reg}
-{
-    #NOP { /**
-     *  @fn reg
-     *  @brief  Sachen in ein nummeriertes Regal legen
-     *
-     *  @param  1   Regalnummer / Gegenstand
-     *  @param  2   Gegenstand
-     */};
+#NOP { /**
+ *  @fn     regal_body
+ *  @brief  Bearbeitung von Regal-Befehlen
+ *
+ *  @param  1   Grundbefehl
+ *  @param  2   Regalnummer und/oder Gegenstaende
+ */};
 
-    #IF {"%0" == "{\d} {.+}"}
-    {
-        #REGEXP {%0} {{\d }{.+}}
-        {
-            #SEND {leg @check_money{&2} in regal %1}
+#ALIAS {regal_body} {
+    #IF { "%2" == "{\d} {.+}" } {
+        #REGEXP {%2} {{\d} {.+}} {
+            #SEND {%1 @check_money{&2} in $regale[&1]}
         }
     };
-    #ELSEIF {"%0" == "{\d ?}"}
-    {
-        #SEND {untersuche regal %1}
+    #ELSEIF { "%2" == "{\d ?}" } {
+        #REGEXP {%2} {{(\d) ?}} {
+            #SEND {untersuche $regale[&2]}
+        }
     };
-    #ELSEIF {"%0" == "{.+}"}
-    {
-        #SEND {leg @check_money{%0} in regal}
+    #ELSEIF { "%2" == "{.+}" } {
+        #SEND {%1 @check_money{%2} in $regale[1]}
     };
-    #ELSE
-    {
-        #SEND {untersuche regal}
+    #ELSE {
+        #SEND {untersuche $regale[1]}
     }
-}
-#ALIAS {reg1} {reg 1 %0}
-#ALIAS {reg2} {reg 2 %0}
-#ALIAS {reg3} {reg 3 %0}
-#ALIAS {reg4} {reg 4 %0}
-#ALIAS {reg5} {reg 5 %0}
-#ALIAS {reg6} {reg 6 %0}
+} {5};
+
+#ACTION {^Ein %+ Regal (%+).} {
+    list_add_count regale regal;
+    #LINE GAG;
+    #ECHO {<bdb>(%d)<099> %s} {*regale[-1]} {%0};
+} {5};
+
+#ACTION {^Ein Holzverschlag%* (%+).} {
+    list_add_count regale verschlag;
+    #LINE GAG;
+    #ECHO {<bdb>(%d)<099> %s} {*regale[-1]} {%0};
+} {5};
+
+#NOP { /**
+ *  @fn     regale
+ *  @brief  Sachen in ein nummeriertes Regal legen
+ *
+ *  @param  1   Regalnummer / Gegenstand
+ *  @param  2   Gegenstand
+ */};
+
+#ALIAS {regale} {
+    regal_body leg {%0}
+};
+
+#ALIAS {reg}  {regale 1 %0};
+#ALIAS {reg1} {regale 1 %0};
+#ALIAS {reg2} {regale 2 %0};
+#ALIAS {reg3} {regale 3 %0};
+#ALIAS {reg4} {regale 4 %0};
+#ALIAS {reg5} {regale 5 %0};
 
 add_help {reg} {container}
     {Legt Sachen in ein Regal}
     {reg <Gegenstand>}
-    {reg1, reg2, reg3, reg4, reg5, reg6}
+    {reg1, reg2, reg3, reg4, reg5}
 
-#ALIAS {rega}
-{
-    #IF {"%0" == "{[0-9]}"}
-    {
-        reg %0 alles ausser behaltenes
+#ALIAS {rega} {
+    #IF { "%0" == "{[0-9]}" } {
+        regale %0 alles ausser behaltenes
     };
-    #ELSE
-    {
-        reg 1 alles ausser behaltenes
+    #ELSE {
+        reg1 alles ausser behaltenes
     }
 }
 
-#ALIAS {nr}
-{
-    #NOP { /**
-     *  @fn nr
-     *  @brief  Sachen aus einem nummerierten Regal nehmen
-     *
-     *  @param  1   Regalnummer / Gegenstand
-     *  @param  2   Gegenstand
-     */};
+#NOP { /**
+ *  @fn     nr
+ *  @brief  Sachen aus einem nummerierten Regal nehmen
+ *
+ *  @param  1   Regalnummer / Gegenstand
+ *  @param  2   Gegenstand
+ */};
 
-    #IF {"%0" == "{\d} {.+}"}
-    {
-        #REGEXP {%0} {{\d }{.+}}
-        {
-            #SEND {nimm @check_money{&2} aus regal %1}
-        }
-    };
-    #ELSEIF {"%0" == "{\d ?}"}
-    {
-        #SEND {untersuche regal %1}
-    };
-    #ELSEIF {"%0" == "{.+}"}
-    {
-        #SEND {nimm @check_money{%0} aus regal}
-    };
-    #ELSE
-    {
-        #SEND {untersuche regal}
-    }
-}
-#ALIAS {nr1} {nr 1 %0}
-#ALIAS {nr2} {nr 2 %0}
-#ALIAS {nr3} {nr 3 %0}
-#ALIAS {nr4} {nr 4 %0}
-#ALIAS {nr5} {nr 5 %0}
-#ALIAS {nr6} {nr 6 %0}
+#ALIAS {nregale} {
+    regal_body nimm {%0}
+};
+
+#ALIAS {nr}  {nregale 1 %0};
+#ALIAS {nr1} {nregale 1 %0};
+#ALIAS {nr2} {nregale 2 %0};
+#ALIAS {nr3} {nregale 3 %0};
+#ALIAS {nr4} {nregale 4 %0};
+#ALIAS {nr5} {nregale 5 %0};
 
 add_help {nr} {container}
     {Nimmt Sachen aus einem Regal}
