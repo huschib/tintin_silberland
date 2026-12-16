@@ -779,6 +779,9 @@ add_help {suchen} {karte}
             };
             #CASE { "Arrakeen" } {
                 #MAP GOTO 5489
+            };
+            #CASE { "Gewitterwolke" } {
+                #MAP GOTO 8719
             }
         }
     }

@@ -1028,6 +1028,9 @@ Ein brutaler Kampfsoldat brennt nicht mehr.
             };
             #CASE { "Arrakeen" } {
                 barden_astral_bewegung 5489
+            };
+            #CASE { "Gewitterwolke" } {
+                barden_astral_bewegung 8719
             }
         }
     }
