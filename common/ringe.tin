@@ -32,8 +32,7 @@
         echo_msg {Benutzung: ringe del <ring>};
         #RETURN
     };
-    #LIST ringe_test[ringe] FIND {%0} tmp_find;
-    #IF { $tmp_find == 0 } {
+    #IF { &ringe_test[ringe][%0] == 0 } {
         echo_msg {"%0" ist nicht in der Liste enthalten.};
         #RETURN
     };
@@ -110,9 +109,27 @@
     #NOP %0;
     #ECHO {Folgende Ringe stehen zu Wahl:};
     #FOREACH {*ringe_test[ringe][]} {loop} {
-        #ECHO {(%s) - %s} {$loop} {$ringe_test[ringe][$loop]};
+        #ECHO { %+20s  (%s) - %s}
+            {@ringe_status{$loop}}
+            {$loop}
+            {$ringe_test[ringe][$loop]};
     };
 } {5};
+
+#FUNCTION {ringe_status} {
+    #IF { "%1" == "$ringe_test[ring2]" } {
+        #RETURN {(dauerhaft getragen)}
+    };
+    #ELSEIF { "%1" == "$ringe_test[ring1]" } {
+        #RETURN {(wechselnd getragen)}
+    };
+    #ELSEIF { "%1" == "$ringe_test[lastring]" } {
+        #RETURN {(wechselnd)}
+    };
+    #ELSE {
+        #RETURN {}
+    }
+}
 
 #ALIAS {ringe} {
     ringe show
